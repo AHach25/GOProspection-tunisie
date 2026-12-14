@@ -1,0 +1,21 @@
+# Environnement virtuel Python
+.venv/
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Données locales sensibles (prospects, numéros, notes, clé API Apify)
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets et logs
+.env
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advans Tunisie — Prospection Commerciale</title>
+  <link rel="icon" href="https://advanstunisie.com/wp-content/uploads/sites/4/2025/10/advans-favicon-new-150x150.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- En-tête officiel Advans Tunisie -->
+    <header class="topbar">
+      <div class="brand">
+        <img
+          src="https://advanstunisie.com/wp-content/uploads/sites/4/2026/02/advans_tunisie_logo_couleur_fr.svg"
+          onerror="this.onerror=null;this.src='/static/advans_logo.svg';"
+          alt="Advans Tunisie"
+          class="brand-logo-img"
+        />
+        <div class="brand-divider"></div>
+        <div>
+          <h1>Prospection Commerciale <span class="badge-tn">Tunisie</span></h1>
+          <p class="subtitle">Collecte et suivi des prospects — Secteur formel &amp; informel</p>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button id="tabBtnSearch" class="tab-btn active" data-tab="search" type="button">
+          <span class="tab-icon">🔍</span> Nouvelle Recherche
+        </button>
+        <button id="tabBtnProspects" class="tab-btn" data-tab="prospects" type="button">
+          <span class="tab-icon">📊</span> Base Prospects &amp; Suivi
+          <span id="navTotalBadge" class="nav-pill">0</span>
+        </button>
+        <button id="tabBtnMap" class="tab-btn" data-tab="map" type="button">
+          <span class="tab-icon">🗺️</span> Carte Terrain
+        </button>
+        <button id="btnOpenSettings" class="tab-btn btn-settings" type="button" title="Clé API Apify et modèle de message WhatsApp">
+          ⚙ Paramètres
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- ONGLET 1 : NOUVELLE RECHERCHE -->
+      <section id="tab-search" class="tab-panel active">
+        <div class="search-grid">
+          <div class="card form-card">
+            <div class="card-header">
+              <h2>Lancer une nouvelle collecte</h2>
+              <p>Recherchez des artisans, commerçants, agriculteurs ou entreprises partout en Tunisie.</p>
+            </div>
+
+            <form id="scrapeForm" class="scrape-form">
+              <div class="form-row two-cols">
+                <div class="form-group">
+                  <label for="gouvernorat">Gouvernorat</label>
+                  <select id="gouvernorat">
+                    <option value="Toute la Tunisie">Toute la Tunisie (24 gouvernorats)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="ville">Ville ou délégation (optionnel)</label>
+                  <input
+                    id="ville"
+                    type="text"
+                    placeholder="Ex : La Marsa, Sfax Ville, Hammamet..."
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="keyword">Mot-clé ou activité *</label>
+                  <input
+                    id="keyword"
+                    type="text"
+                    placeholder="Ex : menuiserie, élevage, plombier, couture, agriculture..."
+                    required
+                  />
+                </div>
+              </div>
+
+              <!-- Mots-clés saisonniers prêts à l'emploi (1 clic pour lancer) -->
+              <div class="seasonal-box">
+                <div class="seasonal-header">
+                  <strong>⚡ Mots-clés saisonniers prêts à l'emploi</strong>
+                  <span>Cliquez sur un thème pour lancer la recherche en 1 clic</span>
+                </div>
+                <div class="seasonal-groups">
+                  <div class="seasonal-group">
+                    <span class="seasonal-title">🌱 Agriculture &amp; Élevage</span>
+                    <div class="seasonal-chips">
+                      <button type="button" class="chip-launch" data-kw="élevage">élevage</button>
+                      <button type="button" class="chip-launch" data-kw="olivier">olivier</button>
+                      <button type="button" class="chip-launch" data-kw="matériel agricole">matériel agricole</button>
+                      <button type="button" class="chip-launch" data-kw="serre">serre</button>
+                      <button type="button" class="chip-launch" data-kw="bétail">bétail</button>
+                    </div>
+                  </div>
+                  <div class="seasonal-group">
+                    <span class="seasonal-title">🌙 Préparation Ramadan / Fêtes</span>
+                    <div class="seasonal-chips">
+                      <button type="button" class="chip-launch" data-kw="pâtisserie">pâtisserie</button>
+                      <button type="button" class="chip-launch" data-kw="épicerie">épicerie</button>
+                      <button type="button" class="chip-launch" data-kw="vêtements">vêtements</button>
+                      <button type="button" class="chip-launch" data-kw="traiteur">traiteur</button>
+                    </div>
+                  </div>
+                  <div class="seasonal-group">
+                    <span class="seasonal-title">🎒 Rentrée &amp; Services</span>
+                    <div class="seasonal-chips">
+                      <button type="button" class="chip-launch" data-kw="librairie">librairie</button>
+                      <button type="button" class="chip-launch" data-kw="couture">couture</button>
+                      <button type="button" class="chip-launch" data-kw="plomberie">plomberie</button>
+                      <button type="button" class="chip-launch" data-kw="menuiserie">menuiserie</button>
+                      <button type="button" class="chip-launch" data-kw="mécanique">mécanique</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row two-cols">
+                <div class="form-group">
+                  <label for="maxResults">Nombre maximum de résultats</label>
+                  <div class="range-wrap">
+                    <input id="maxResults" type="range" min="5" max="60" step="5" value="15" />
+                    <span id="maxResultsVal" class="range-badge">15</span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label>Sources Web à interroger *</label>
+                  <div class="sources-list">
+                    <label class="checkbox-card">
+                      <input type="checkbox" name="source" value="Pages Jaunes" checked />
+                      <div>
+                        <strong>Pages Jaunes Tunisie</strong>
+                        <small>Entreprises et commerces (pagesjaunes.com.tn)</small>
+                      </div>
+                    </label>
+                    <label class="checkbox-card">
+                      <input type="checkbox" name="source" value="Affare.tn" checked />
+                      <div>
+                        <strong>Affare.tn</strong>
+                        <small>Petites annonces récentes en Tunisie</small>
+                      </div>
+                    </label>
+                    <label class="checkbox-card">
+                      <input type="checkbox" name="source" value="Tunisie-Annonce.com" checked />
+                      <div>
+                        <strong>Tunisie-Annonce.com</strong>
+                        <small>Agriculture, élevage, matériel, artisanat, services</small>
+                      </div>
+                    </label>
+                    <label class="checkbox-card">
+                      <input type="checkbox" name="source" value="Google Maps" checked />
+                      <div>
+                        <strong>Google Maps</strong>
+                        <small>Commerces, ateliers, artisans</small>
+                      </div>
+                    </label>
+                    <label class="checkbox-card">
+                      <input type="checkbox" name="source" value="Tayara.tn" checked />
+                      <div>
+                        <strong>Tayara.tn</strong>
+                        <small>Secteur informel, artisans, services</small>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button id="btnLaunch" type="submit" class="btn-primary">
+                  🚀 Lancer la recherche Web
+                </button>
+              </div>
+            </form>
+
+            <!-- Section dédiée Apify (Facebook / Instagram / TikTok) -->
+            <div class="apify-section">
+              <div class="apify-header">
+                <div>
+                  <h3>📱 Collecte Réseaux Sociaux (via Apify)</h3>
+                  <p>Collecte automatisée sur Facebook Pages, Instagram et TikTok via votre clé API Apify.</p>
+                </div>
+                <span id="apifyBadge" class="apify-badge not-set">Clé non configurée</span>
+              </div>
+
+              <div id="apifyNotice" class="apify-notice">
+                <span>Renseignez votre clé API Apify dans les paramètres pour activer cette section.</span>
+                <button id="btnApifyConfig" type="button" class="btn-link">Configurer la clé API</button>
+              </div>
+
+              <form id="apifyForm" class="apify-form">
+                <div class="form-row two-cols">
+                  <div class="form-group">
+                    <label for="apifyKeyword">Mot-clé ou activité *</label>
+                    <input id="apifyKeyword" type="text" placeholder="Ex : pâtisserie, menuiserie, élevage..." />
+                  </div>
+                  <div class="form-group">
+                    <label for="apifyLocation">Ville ou gouvernorat</label>
+                    <input id="apifyLocation" type="text" placeholder="Ex : Tunis, Sfax, Sidi Bouzid..." />
+                  </div>
+                </div>
+
+                <div class="form-row two-cols">
+                  <div class="form-group">
+                    <label>Plateformes Apify *</label>
+                    <div class="apify-platforms">
+                      <label class="apify-check">
+                        <input type="checkbox" name="apifySource" value="Facebook Apify" checked />
+                        <span>Facebook Pages</span>
+                      </label>
+                      <label class="apify-check">
+                        <input type="checkbox" name="apifySource" value="Instagram Apify" checked />
+                        <span>Instagram</span>
+                      </label>
+                      <label class="apify-check">
+                        <input type="checkbox" name="apifySource" value="TikTok Apify" />
+                        <span>TikTok</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="apifyMaxResults">Nombre max de résultats</label>
+                    <input id="apifyMaxResults" type="number" min="3" max="50" value="15" />
+                  </div>
+                </div>
+
+                <button id="btnLaunchApify" type="submit" class="btn-secondary btn-apify-launch">
+                  📱 Lancer la collecte Apify
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Panneau de progression en direct -->
+          <div class="card status-card">
+            <div class="card-header">
+              <h2>Progression en direct</h2>
+              <p>Les prospects valides sont nettoyés et enregistrés automatiquement sans doublons.</p>
+            </div>
+
+            <div id="idleState" class="idle-state">
+              <div class="idle-icon">🧭</div>
+              <p>Remplissez le formulaire à gauche ou cliquez sur un <strong>mot-clé saisonnier</strong>.</p>
+              <small>Les numéros tunisiens à 8 chiffres et les catégories sont détectés automatiquement.</small>
+            </div>
+
+            <div id="progressArea" class="progress-area hidden">
+              <div class="progress-header">
+                <span id="progressMsg" class="progress-msg">En attente...</span>
+                <span id="progressPct" class="progress-pct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="progressBar" class="progress-fill" style="width: 0%;"></div>
+              </div>
+
+              <div class="live-counters">
+                <div class="mini-stat">
+                  <span class="mini-label">Nouveaux ajoutés</span>
+                  <strong id="liveNewCount" class="text-success">0</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-label">Doublons ignorés</span>
+                  <strong id="liveDupCount" class="text-muted">0</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-label">Analysés</span>
+                  <strong id="liveFoundCount">0</strong>
+                </div>
+              </div>
+
+              <div id="warningsBox" class="warnings-box hidden"></div>
+
+              <div class="logs-wrap">
+                <div class="logs-title">Journal de collecte</div>
+                <ul id="logsList" class="logs-list"></ul>
+              </div>
+
+              <div id="doneActions" class="done-actions hidden">
+                <button id="btnGoToBase" type="button" class="btn-secondary">
+                  Voir les prospects collectés →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONGLET 2 : BASE PROSPECTS & SUIVI -->
+      <section id="tab-prospects" class="tab-panel">
+        <!-- Cartes KPI -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-title">Total prospects</span>
+            <strong id="kpiTotal" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-blue">
+            <span class="kpi-title">Nouveaux</span>
+            <strong id="kpiNouveaux" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-amber">
+            <span class="kpi-title">Contactés</span>
+            <strong id="kpiContactes" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-green">
+            <span class="kpi-title">Intéressés</span>
+            <strong id="kpiInteresses" class="kpi-value">0</strong>
+          </div>
+        </div>
+
+        <!-- Alertes de relance rapides + Sélecteur de vue -->
+        <div class="view-bar">
+          <div class="view-tabs" role="group" aria-label="Mode d'affichage">
+            <button id="viewBtnLatest" class="view-btn active" data-view="latest" type="button">
+              🔍 Dernière recherche <span id="badgeLatest" class="view-count">0</span>
+            </button>
+            <button id="viewBtnFavorites" class="view-btn" data-view="favorites" type="button">
+              ⭐ Mes Favoris <span id="badgeFavorites" class="view-count">0</span>
+            </button>
+            <button id="viewBtnAll" class="view-btn" data-view="all" type="button">
+              📋 Toute la base <span id="badgeAll" class="view-count">0</span>
+            </button>
+          </div>
+
+          <div class="rappel-bar">
+            <button id="btnRappelToday" class="rappel-pill" data-rappel="today" type="button">
+              🔔 À rappeler aujourd'hui <span id="badgeRappelToday" class="rappel-count">0</span>
+            </button>
+            <button id="btnRappelOverdue" class="rappel-pill rappel-overdue" data-rappel="overdue" type="button">
+              ⚠️ En retard <span id="badgeRappelOverdue" class="rappel-count">0</span>
+            </button>
+            <button id="btnCleanup" type="button" class="btn-cleanup" title="Supprime les prospects non favoris restés en Nouveau ou Non intéressé">
+              🧹 Nettoyer les non-retenus
+            </button>
+          </div>
+        </div>
+
+        <!-- Barre de filtres & Export -->
+        <div class="card filters-card">
+          <div class="filters-grid">
+            <div class="filter-item search-filter">
+              <label for="filterSearch">Recherche libre</label>
+              <input id="filterSearch" type="text" placeholder="Nom, téléphone, ville, activité, note..." />
+            </div>
+            <div class="filter-item">
+              <label for="filterGouv">Gouvernorat</label>
+              <select id="filterGouv">
+                <option value="">Tous</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label for="filterCategorie">Catégorie</label>
+              <select id="filterCategorie">
+                <option value="">Toutes</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label for="filterActivite">Mot-clé / Activité</label>
+              <input id="filterActivite" type="text" placeholder="Ex: menuiserie..." />
+            </div>
+            <div class="filter-item">
+              <label for="filterSource">Source</label>
+              <select id="filterSource">
+                <option value="">Toutes</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label for="filterStatut">Statut</label>
+              <select id="filterStatut">
+                <option value="">Tous</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filters-footer">
+            <div class="results-info">
+              <span id="filteredCountLabel">0 prospect affiché</span>
+              <button id="btnResetFilters" type="button" class="btn-link">Réinitialiser les filtres</button>
+            </div>
+            <button id="btnExportExcel" type="button" class="btn-excel">
+              📥 Exporter en Excel (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <!-- Tableau Prospects -->
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table class="prospects-table">
+              <thead>
+                <tr>
+                  <th>⭐</th>
+                  <th>Nom / Titre</th>
+                  <th>Activité &amp; Catégorie</th>
+                  <th>Gouvernorat / Ville</th>
+                  <th>Téléphone &amp; Contact</th>
+                  <th>Source</th>
+                  <th>Date de rappel</th>
+                  <th>Statut</th>
+                  <th>Note de suivi</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="prospectsBody">
+                <tr>
+                  <td colspan="10" class="empty-cell">Chargement des prospects...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONGLET 3 : CARTE TERRAIN -->
+      <section id="tab-map" class="tab-panel">
+        <div class="card map-card">
+          <div class="map-toolbar">
+            <div>
+              <h2>Carte Terrain — Prospection en Tunisie</h2>
+              <p id="mapSubtitle">Visualisez les prospects filtrés par zone pour organiser vos tournées commerciales.</p>
+            </div>
+            <div class="map-actions">
+              <span id="mapCountBadge" class="map-count-badge">0 point affiché</span>
+              <button id="btnMapToFilters" type="button" class="btn-secondary">
+                Ajuster les filtres
+              </button>
+            </div>
+          </div>
+          <div id="terrainMap" class="terrain-map"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Fenêtre de confirmation stylisée Advans -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Confirmation</h3>
+        <button id="modalCloseBtn" type="button" class="modal-close" aria-label="Fermer">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-actions">
+        <button id="modalCancelBtn" type="button" class="btn-modal-cancel">Annuler</button>
+        <button id="modalConfirmBtn" type="button" class="btn-modal-confirm">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fenêtre Paramètres (Apify + Message WhatsApp) -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="settingsTitle">⚙ Paramètres &amp; Connecteur Apify</h3>
+        <button id="settingsCloseBtn" type="button" class="modal-close" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-section">
+          <div class="settings-section-head">
+            <label for="apifyTokenInput"><strong>Clé API Apify (APIFY_API_TOKEN)</strong></label>
+            <span id="apifyModalStatus" class="apify-badge not-set">Non configurée</span>
+          </div>
+          <p class="settings-hint">Collez votre clé Apify pour activer la collecte Facebook Pages, Instagram et TikTok. Elle est enregistrée uniquement sur votre PC.</p>
+          <div class="token-row">
+            <input id="apifyTokenInput" type="password" placeholder="apify_api_..." autocomplete="off" />
+            <button id="btnToggleToken" type="button" class="btn-token-eye" title="Afficher/Masquer">👁</button>
+            <button id="btnClearToken" type="button" class="btn-link">Effacer</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <label for="whatsappTplInput"><strong>Modèle de message WhatsApp</strong></label>
+          <p class="settings-hint">Ce message est pré-rempli automatiquement lorsque vous cliquez sur <strong>WhatsApp</strong> sur la fiche d'un prospect :</p>
+          <div class="tpl-vars">
+            <span>Variables disponibles :</span>
+            <button type="button" class="chip var-chip" data-var="{activite}">{activite}</button>
+            <button type="button" class="chip var-chip" data-var="{nom}">{nom}</button>
+            <button type="button" class="chip var-chip" data-var="{gouvernorat}">{gouvernorat}</button>
+          </div>
+          <textarea id="whatsappTplInput" rows="4" class="tpl-textarea"></textarea>
+        </div>
+      </div>
+      <div class="modal-actions modal-actions-split">
+        <button id="btnResetTpl" type="button" class="btn-link">Rétablir le message WhatsApp par défaut</button>
+        <div class="modal-actions">
+          <button id="settingsCancelBtn" type="button" class="btn-modal-cancel">Annuler</button>
+          <button id="settingsSaveBtn" type="button" class="btn-secondary">Enregistrer les paramètres</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de confirmation sauvegarde -->
+  <div id="toast" class="toast hidden">Enregistré</div>
+
+  <script src="/static/vendor/leaflet/leaflet.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
